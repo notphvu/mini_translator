@@ -15,14 +15,26 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-MODEL_DIR="${SCRIPT_DIR}/models"
+# Change to script directory
+cd "$(dirname "$0")"
+
+# Activate virtual environment
+if [ -f "venv/bin/activate" ]; then
+    source venv/bin/activate
+else
+    echo "Virtual environment not found. Please run ./setup.sh first."
+    exit 1
+fi
+
+
+MODEL_FILE="gemma-4-E2B-it.litertlm"
 MODEL_NAME="gemma4-e2b"
 HF_REPO="litert-community/gemma-4-E2B-it-litert-lm"
 REQUIRED_SPACE_KB=$((6 * 1024 * 1024)) # 6 GB in KB
 
 echo "=== Gemma 4 E2B Model Downloader ==="
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Check disk space in script dir
 AVAILABLE_SPACE_KB=$(df -k "$SCRIPT_DIR" | awk 'NR==2 {print $4}')
 if [ "$AVAILABLE_SPACE_KB" -lt "$REQUIRED_SPACE_KB" ]; then
@@ -30,22 +42,21 @@ if [ "$AVAILABLE_SPACE_KB" -lt "$REQUIRED_SPACE_KB" ]; then
     exit 1
 fi
 
-mkdir -p "$MODEL_DIR"
+echo "Checking if model '$MODEL_NAME' is already imported into litert-lm..."
 
-TARGET_MODEL_PATH="${MODEL_DIR}/${MODEL_NAME}.litertlm"
-if [ -f "$TARGET_MODEL_PATH" ] || [ -d "${MODEL_DIR}/${MODEL_NAME}" ]; then
-    echo "Model already exists at ${MODEL_DIR}. Skipping download."
+# Exact match on the ID column (a plain substring grep would also match
+# similarly-named models such as "gemma4-e2b-old").
+if litert-lm list 2>/dev/null | awk -v m="$MODEL_NAME" '$1 == m { found = 1 } END { exit !found }'; then
+    echo "Model '$MODEL_NAME' is already imported and ready to use!"
     exit 0
 fi
 
 echo "Importing model from Hugging Face: ${HF_REPO}..."
-LITERT_BIN="litert-lm"
-if [ -x "${SCRIPT_DIR}/venv/bin/litert-lm" ]; then
-    LITERT_BIN="${SCRIPT_DIR}/venv/bin/litert-lm"
-fi
 
-"$LITERT_BIN" import \
-    --from-huggingface-repo "$HF_REPO" \
-    --output-dir "$MODEL_DIR"
+litert-lm import --from-huggingface-repo "$HF_REPO" "$MODEL_FILE" "$MODEL_NAME"
 
-echo "=== Model download complete ==="
+echo "========================================="
+echo "Model download and import complete!"
+echo "You can now start the server with ./start.sh"
+echo "========================================="
+

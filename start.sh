@@ -20,7 +20,7 @@ export PYTHONUNBUFFERED=1
 
 PROD_MODE=0
 for arg in "$@"; do
-    if [ "$arg" == "--prod" ]; then
+    if [ "$arg" == "--prod" ] || [ "$arg" = "-p" ]; then
         PROD_MODE=1
     fi
 done
@@ -57,7 +57,10 @@ if [ -d "${SCRIPT_DIR}/venv" ]; then
 fi
 
 # 2. Start litert-lm serve in background
-MODEL_PATH="${SCRIPT_DIR}/models/gemma4-e2b.litertlm"
+MODEL_PATH="${HOME}/.litert-lm/models/gemma4-e2b/model.litertlm"
+if [ ! -f "$MODEL_PATH" ]; then
+    MODEL_PATH="${SCRIPT_DIR}/models/gemma4-e2b.litertlm"
+fi
 if [ ! -f "$MODEL_PATH" ]; then
     # Look for any .litertlm file in models
     FOUND_MODEL=$(find "${SCRIPT_DIR}/models" -name "*.litertlm" 2>/dev/null | head -n 1 || true)
@@ -69,7 +72,6 @@ fi
 if command -v "$LITERT_CMD" >/dev/null 2>&1; then
     echo "Starting LiteRT-LM server on port 9379 with model: ${MODEL_PATH}..."
     "$LITERT_CMD" serve \
-        --model-path "$MODEL_PATH" \
         --port 9379 &
     CHILD_PIDS+=($!)
 else
