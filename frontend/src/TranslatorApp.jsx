@@ -22,7 +22,6 @@ import { playPing, playSwitch, playLanguageChange } from './utils/audio-blip';
 
 export const AVAILABLE_LANGUAGES = [
   { code: 'en', name: 'English' },
-  { code: 'ru', name: 'Russian' },
   { code: 'vi', name: 'Vietnamese' },
   { code: 'ar', name: 'Arabic' },
   { code: 'es', name: 'Spanish' },
@@ -34,7 +33,7 @@ export const AVAILABLE_LANGUAGES = [
 export default function TranslatorApp({ config }) {
   // Lane 1 & Lane 2 language indices
   const [lane1LangIdx, setLane1LangIdx] = useState(0); // English
-  const [lane2LangIdx, setLane2LangIdx] = useState(1); // Russian
+  const [lane2LangIdx, setLane2LangIdx] = useState(1); // Vietnamese
 
   // Landscape mode active lane: 1 or 2
   const [activeLane, setActiveLane] = useState(1);
@@ -204,6 +203,12 @@ export default function TranslatorApp({ config }) {
     } catch (err) {
       console.error('Error starting recording:', err);
       setRecordingLane(null);
+      const errText = `Mic Error: ${err.message}`;
+      if (laneNum === 1) {
+        setLane1State((s) => ({ ...s, translation: errText }));
+      } else {
+        setLane2State((s) => ({ ...s, translation: errText }));
+      }
     }
   }, [isRecording, stopSpeaking, startRecording]);
 

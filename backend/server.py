@@ -46,20 +46,27 @@ DIST_DIR = os.path.abspath(
 )
 
 # Supported STT languages per roadmap
-SUPPORTED_STT_LANGS = {"en", "ru", "vi"}
+SUPPORTED_STT_LANGS = {"en", "vi"}
 
 # TTS language mapping per roadmap
 TTS_LANG_MAP = {
     "en": "en-us",
-    "ru": "ru-ru",
     "vi": "vi",
 }
 
 # Per-language voice overrides
 TTS_VOICE_OVERRIDES = {
     "en": "kokoro_af_heart",
-    "ru": "default",
-    "vi": "default",
+    "vi": "piper_vi_VN-vais1000-medium",
+}
+
+# Per-language synthesis options for natural pacing and clarity
+TTS_SYNTH_OPTIONS = {
+    "vi": {
+        "speed": "0.85",
+        "piper_noise_scale": "0.4",
+        "piper_noise_w": "0.6",
+    },
 }
 
 # LRU Caches with max size 1 per roadmap and tech-stack rules
@@ -124,12 +131,13 @@ def get_tts_engine(lang: str):
         print(
             f"[TTS] Initializing engine for language: {lang} ({mapped_lang})..."
         )
-        engine = TextToSpeech(mapped_lang)
+        engine = TextToSpeech().language(mapped_lang)
         if voice and hasattr(engine, "voice"):
             try:
-                engine.voice(voice)
+                engine = engine.voice(voice)
             except Exception as e:
                 print(f"[TTS] Warning setting voice '{voice}': {e}")
+        engine.load()
 
         tts_cache[lang] = engine
         print(f"[TTS] Initialized engine for language: {lang}")
@@ -154,8 +162,11 @@ def pcm_to_wav_bytes(
     audio_data: np.ndarray, sample_rate: int = 16000
 ) -> bytes:
     """Encodes float32 or int16 numpy array into valid WAV bytes."""
-    if audio_data.dtype == np.float32:
-        # Clip and convert to 16-bit PCM
+    if audio_data.dtype in (np.float32, np.float64):
+        # Scale hot audio slightly below 1.0 to prevent speaker clipping
+        max_val = float(np.max(np.abs(audio_data)))
+        if max_val > 0.90:
+            audio_data = audio_data * (0.90 / max_val)
         audio_clamped = np.clip(audio_data, -1.0, 1.0)
         audio_int16 = (audio_clamped * 32767).astype(np.int16)
     elif audio_data.dtype == np.int16:
@@ -282,10 +293,21 @@ class TranslatorRequestHandler(http.server.BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Missing 'text' parameter"})
             return
 
+        speed_param = query.get("speed", [None])[0]
+
         try:
             engine = get_tts_engine(lang)
+            synth_opts = dict(TTS_SYNTH_OPTIONS.get(lang, {}))
+            if speed_param:
+                synth_opts["speed"] = speed_param
+
             with tts_lock:
-                audio_data, sample_rate = engine.synthesize(text)
+                if synth_opts:
+                    audio_data, sample_rate = engine.synthesize(
+                        text, options=synth_opts
+                    )
+                else:
+                    audio_data, sample_rate = engine.synthesize(text)
 
             if not isinstance(audio_data, np.ndarray):
                 audio_data = np.array(audio_data, dtype=np.float32)

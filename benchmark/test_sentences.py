@@ -16,7 +16,6 @@
 
 LANG_NAMES = {
     "en": "English",
-    "ru": "Russian",
     "vi": "Vietnamese",
 }
 
@@ -28,13 +27,6 @@ SENTENCES = {
         "Could you please tell me how much this costs in local currency?",
         "The weather today is unexpectedly sunny and pleasant for an afternoon walk.",
     ],
-    "ru": [
-        "Здравствуйте, чем я могу вам сегодня помочь?",
-        "Где находится ближайший железнодорожный вокзал?",
-        "Я хотел бы чашку горячего черного кофе с сахаром.",
-        "Не могли бы вы сказать мне, сколько это стоит в местной валюте?",
-        "Погода сегодня неожиданно солнечная и приятная для дневной прогулки.",
-    ],
     "vi": [
         "Xin chào, tôi có thể giúp gì cho bạn hôm nay?",
         "Ga xe lửa gần nhất ở đâu?",
@@ -45,13 +37,6 @@ SENTENCES = {
 }
 
 REFERENCE_TRANSLATIONS_EN = {
-    "ru": [
-        "Hello, how can I help you today?",
-        "Where is the nearest train station?",
-        "I would like a cup of hot black coffee with sugar.",
-        "Could you tell me how much this costs in local currency?",
-        "The weather today is unexpectedly sunny and pleasant for an afternoon walk.",
-    ],
     "vi": [
         "Hello, what can I help you with today?",
         "Where is the nearest train station?",

@@ -194,7 +194,7 @@ def run_benchmark(lang: str, server: str, input_path: str = None, reference: str
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Moonshine STT Benchmark")
-    parser.add_argument("--lang", required=True, help="Language code (e.g. en, ru, vi)")
+    parser.add_argument("--lang", required=True, help="Language code (e.g. en, vi)")
     parser.add_argument("--input", default=None, help="Path to WAV file or directory")
     parser.add_argument("--reference", default=None, help="Reference transcript text or file")
     parser.add_argument("--server", default="http://localhost:3000", help="Translator API server URL")

@@ -91,7 +91,7 @@ def run_benchmark(lang: str, server: str, input_arg: str = None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="moonshine-voice TTS Benchmark")
-    parser.add_argument("--lang", required=True, help="Language code (e.g. en, ru, vi)")
+    parser.add_argument("--lang", required=True, help="Language code (e.g. en, vi)")
     parser.add_argument("--input", default=None, help="Input string or path to text file")
     parser.add_argument("--server", default="http://localhost:3000", help="API server URL")
     args = parser.parse_args()

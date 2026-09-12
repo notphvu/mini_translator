@@ -83,6 +83,7 @@ You MUST format your response as a valid JSON object matching this structure:
 {
   "translation": "High-quality, natural translation into ${targetLangName}"
 }
+For Vietnamese, always ensure full standard diacritics, proper tone marks, and natural punctuation.
 Do NOT return anything else except this JSON object.`;
 
   const payload = {

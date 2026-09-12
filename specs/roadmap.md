@@ -48,10 +48,10 @@ language_device/
   - Background thread prewarms English STT and TTS models at startup.
 
 - **STT model caching**: Use an `OrderedDict` LRU cache (max 1 model) keyed by language code. Protect with `threading.RLock`. Lazy-load per language on first use. The cache is limited to 1 model because the Raspberry Pi 4 (4 GB) does not have enough RAM to hold multiple STT models alongside the LLM.
-  - Supported STT languages: `{"en", "ru", "vi"}`.
+  - Supported STT languages: `{"en", "vi"}`.
 
 - **TTS engine caching**: Same LRU pattern (max 1 engine). Map UI language codes to moonshine-voice codes:
-  - `en` → `en-us`, `ru` → `ru-ru`, `vi` → `vi`.
+  - `en` → `en-us`, `vi` → `vi`.
   - Per-language voice overrides.
 
 - **Create `download_model.sh`**: Script that uses `litert-lm import --from-huggingface-repo` to fetch the `gemma4-e2b` model from `litert-community/gemma-4-E2B-it-litert-lm`. Checks disk space (≥6 GB), skips download if already imported.
@@ -235,7 +235,7 @@ Ensure the full end-to-end audio flow works correctly.
 
 ### Acceptance criteria
 
-- Full round-trip: speak English → see transcription → see Russian translation → hear Russian TTS.
+- Full round-trip: speak English → see transcription → see Vietnamese translation → hear Vietnamese TTS.
 - Switch languages mid-session without errors.
 - Recording while TTS is playing stops the playback.
 

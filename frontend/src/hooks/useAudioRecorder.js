@@ -26,6 +26,11 @@ export function useAudioRecorder() {
 
   const startRecording = useCallback(async () => {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error(
+          'Microphone blocked: Browsers require HTTPS or localhost for audio access. (Insecure HTTP on non-localhost IP blocks mic).'
+        );
+      }
       recordedChunksRef.current = [];
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;

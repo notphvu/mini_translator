@@ -231,12 +231,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--src-lang",
         required=True,
-        help="Source language code (e.g. en, ru, vi)",
+        help="Source language code (e.g. en, vi)",
     )
     parser.add_argument(
         "--tgt-lang",
         required=True,
-        help="Target language code (e.g. en, ru, vi)",
+        help="Target language code (e.g. en, vi)",
     )
     parser.add_argument(
         "--server", default="http://localhost:3000", help="API server URL"

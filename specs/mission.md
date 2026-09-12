@@ -23,7 +23,7 @@ The primary users are **two people who do not share a common language** and need
 
 The MVP is the existing, functional system:
 
-- **Speech-to-Text (STT):** Moonshine recognizer supporting English, Russian, and Vietnamese.
+- **Speech-to-Text (STT):** Moonshine recognizer supporting English and Vietnamese.
 - **Translation:** Gemma 4 E2B model served locally via LiteRT-LM, accessed through an OpenAI-compatible chat-completions API.
 - **Text-to-Speech (TTS):** moonshine-voice synthesizer with per-language voice selection.
 - **Frontend:** React (Vite) single-page app optimized for a 480×320 kiosk display with a retro-terminal aesthetic. Two language lanes, a real-time audio visualizer, chat-bubble response display, and a full-screen settings overlay.
@@ -34,7 +34,7 @@ The MVP is the existing, functional system:
 
 ## Supported Languages
 
-English, Russian, Vietnamese.
+English, Vietnamese.
 
 ## What This Project Does NOT Need
 
